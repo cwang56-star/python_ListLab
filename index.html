@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Python List Playground</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="p-6">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function PythonListInteractive() {
+      const presets = {
+        Numbers: [1, 2, 3, 4, 5],
+        Fruits: ["apple", "banana", "cherry"],
+      };
+      const [list, setList] = React.useState(presets.Numbers);
+      const [history, setHistory] = React.useState([]);
+      const [consoleOutput, setConsoleOutput] = React.useState([]);
+      const [codeLog, setCodeLog] = React.useState([]);
+
+      const logAction = (code, result) => {
+        setConsoleOutput((o) => [...o, String(result)]);
+        setCodeLog((c) => [...c, code]);
+      };
+
+      const reset = () => {
+        setList(presets.Numbers);
+        setHistory([]);
+        setConsoleOutput([]);
+        setCodeLog([]);
+      };
+
+      const undo = () => {
+        if (history.length === 0) return;
+        const prev = history[history.length - 1];
+        setList(prev);
+        setHistory(history.slice(0, -1));
+      };
+
+      const handleAction = (action, ...args) => {
+        setHistory((h) => [...h, [...list]]);
+        let newList = [...list];
+        let code = "";
+        let result;
+        switch (action) {
+          case "append":
+            newList.push(args[0]);
+            code = `list.append(${JSON.stringify(args[0])})`;
+            result = newList;
+            break;
+          case "insert":
+            newList.splice(args[0], 0, args[1]);
+            code = `list.insert(${args[0]}, ${JSON.stringify(args[1])})`;
+            result = newList;
+            break;
+          case "remove":
+            newList = newList.filter((v) => v !== args[0]);
+            code = `list.remove(${JSON.stringify(args[0])})`;
+            result = newList;
+            break;
+          case "pop":
+            result = newList.pop();
+            code = `list.pop()`;
+            break;
+          case "sort":
+            newList.sort();
+            code = `list.sort()`;
+            result = newList;
+            break;
+          case "slice":
+            result = newList.slice(args[0], args[1]);
+            code = `list[${args[0]}:${args[1]}]`;
+            break;
+          case "index":
+            result = newList[args[0]];
+            code = `list[${args[0]}]`;
+            break;
+        }
+        setList(newList);
+        logAction(code, result);
+      };
+
+      return (
+        <div className="p-4 grid grid-cols-2 gap-4">
+          <div>
+            <h1 className="text-xl font-bold mb-2">Python List Playground</h1>
+            <div className="mb-2">
+              <label className="mr-2">Presets:</label>
+              {Object.keys(presets).map((key) => (
+                <button
+                  key={key}
+                  className="px-2 py-1 rounded-xl shadow m-1"
+                  onClick={() => setList(presets[key])}
+                >
+                  {key}
+                </button>
+              ))}
+            </div>
+            <div className="mb-2">Current List: {JSON.stringify(list)}</div>
+            <div className="space-x-2 mb-4">
+              <button onClick={reset} className="px-2 py-1 rounded shadow">Reset</button>
+              <button onClick={undo} className="px-2 py-1 rounded shadow">Undo</button>
+            </div>
+            <div className="grid gap-2">
+              <button title="Add to end" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("append", prompt("Value:"))}>Append</button>
+              <button title="Insert at index" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("insert", parseInt(prompt("Index:")), prompt("Value:"))}>Insert</button>
+              <button title="Remove value" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("remove", prompt("Value:"))}>Remove</button>
+              <button title="Pop last value" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("pop")}>Pop</button>
+              <button title="Sort list" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("sort")}>Sort</button>
+              <button title="Get slice" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("slice",
+                  parseInt(prompt("Start index:")),
+                  parseInt(prompt("End index:")))}>Slice</button>
+              <button title="Get index" className="px-2 py-1 rounded shadow"
+                onClick={() => handleAction("index", parseInt(prompt("Index:")))}>Index</button>
+            </div>
+            <div className="mt-4 bg-gray-100 p-2 rounded h-40 overflow-auto">
+              {consoleOutput.map((line, i) => (<div key={i}>{line}</div>))}
+            </div>
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold mb-2">Python Code</h2>
+            <pre className="bg-gray-100 p-2 rounded h-72 overflow-auto">
+{codeLog.join("\n")}
+            </pre>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root"))
+      .render(<PythonListInteractive />);
+  </script>
+</body>
+</html>
